@@ -5,6 +5,10 @@ When the customer asks for a person, or the answer isn't in the knowledge base, 
 
 ![CI](../../actions/workflows/ci.yml/badge.svg)
 
+![Demo](docs/demo.gif)
+
+*Demo of the project running. Full-quality video: [docs/demo.mp4](docs/demo.mp4)*
+
 ## Features
 
 - Receives messages from the **WhatsApp Cloud API** (Meta) through a webhook (FastAPI).
