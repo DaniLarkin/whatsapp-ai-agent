@@ -66,4 +66,12 @@ def test_non_text_messages_are_ignored(setup):
 
 def test_health(setup):
     client, _ = setup
-    assert client.get("/health").json() == {"status": "ok", "llm": "offline"}
+    assert client.get("/health").json() == {"status": "ok", "llm": "offline", "whatsapp": "FakeWhatsApp"}
+
+
+def test_default_mode_is_simulator_and_sends_nothing_out():
+    from app.whatsapp import MockWhatsApp
+    app = create_app(Settings())
+    assert isinstance(app.state.whatsapp, MockWhatsApp)
+    TestClient(app).post("/webhook", json=payload("qual o endereço?"))
+    assert "Rua das Flores" in app.state.whatsapp.outbox[0][1]

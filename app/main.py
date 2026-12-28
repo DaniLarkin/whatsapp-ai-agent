@@ -10,25 +10,27 @@ from .agent import SupportAgent
 from .config import Settings
 from .knowledge import KnowledgeBase
 from .llm import make_provider
-from .whatsapp import WhatsAppClient, parse_webhook
+from .whatsapp import Messenger, make_messenger, parse_webhook
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("whatsapp-ai-agent")
 
 
 def create_app(settings: Settings | None = None, agent: SupportAgent | None = None,
-               whatsapp: WhatsAppClient | None = None) -> FastAPI:
+               whatsapp: Messenger | None = None) -> FastAPI:
     settings = settings or Settings()
     agent = agent or SupportAgent(KnowledgeBase.load(settings.knowledge_base), make_provider(settings))
-    whatsapp = whatsapp or WhatsAppClient(settings.whatsapp_token, settings.phone_number_id)
+    whatsapp = whatsapp or make_messenger(settings)
     seen_ids: set[str] = set()  # a Meta pode reenviar o mesmo evento; evitamos responder duas vezes
 
     app = FastAPI(title="WhatsApp AI Agent")
     app.state.agent = agent
 
+    app.state.whatsapp = whatsapp
+
     @app.get("/health")
     def health():
-        return {"status": "ok", "llm": agent.llm.name}
+        return {"status": "ok", "llm": agent.llm.name, "whatsapp": type(whatsapp).__name__}
 
     @app.get("/webhook", response_class=PlainTextResponse)
     def verify(mode: str = Query(alias="hub.mode"), token: str = Query(alias="hub.verify_token"),

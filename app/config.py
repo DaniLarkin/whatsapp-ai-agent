@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Settings:
+    # mock = simulador (padrão, não conecta em nada) | cloud_api = WhatsApp oficial da Meta
+    whatsapp_mode: str = field(default_factory=lambda: os.getenv("WHATSAPP_MODE", "mock"))
     verify_token: str = field(default_factory=lambda: os.getenv("WHATSAPP_VERIFY_TOKEN", "meu-token-de-verificacao"))
     whatsapp_token: str = field(default_factory=lambda: os.getenv("WHATSAPP_TOKEN", ""))
     phone_number_id: str = field(default_factory=lambda: os.getenv("WHATSAPP_PHONE_NUMBER_ID", ""))
