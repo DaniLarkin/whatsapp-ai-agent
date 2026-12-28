@@ -1,13 +1,13 @@
-"""Provedores de IA: OpenAI, Anthropic (Claude), Ollama (local) ou modo offline."""
+"""AI providers: OpenAI, Anthropic (Claude), Ollama (local) or offline mode."""
 from __future__ import annotations
 
 import httpx
 
 SYSTEM_PROMPT = (
-    "Você é o atendente virtual da empresa descrita no contexto. Responda em português do Brasil, "
-    "de forma curta (até 3 frases), simpática e humana. Use SOMENTE as informações do contexto. "
-    "Se a resposta não estiver no contexto, diga que vai encaminhar para um atendente humano. "
-    "Nunca invente preços, prazos ou políticas."
+    "You are the virtual assistant of the business described in the context. Reply in the customer's "
+    "language, briefly (up to 3 sentences), in a friendly, human tone. Use ONLY the information in the "
+    "context. If the answer is not in the context, say you will hand the question over to a human agent. "
+    "Never make up prices, deadlines or policies."
 )
 
 
@@ -19,15 +19,15 @@ class LLMProvider:
 
     @staticmethod
     def build_messages(context: str, history: list[dict], message: str) -> list[dict]:
-        return [*history[-6:], {"role": "user", "content": f"Contexto:\n{context}\n\nCliente: {message}"}]
+        return [*history[-6:], {"role": "user", "content": f"Context:\n{context}\n\nCustomer: {message}"}]
 
 
 class OfflineProvider(LLMProvider):
-    """Sem chave de API: responde com a melhor resposta da base. Útil para demo e testes."""
+    """No API key needed: replies with the best answer from the knowledge base. Useful for demos and tests."""
     name = "offline"
 
     def generate(self, context: str, history: list[dict], message: str) -> str:
-        answers = [line[3:] for line in context.splitlines() if line.startswith("R: ")]
+        answers = [line[3:] for line in context.splitlines() if line.startswith("A: ")]
         return answers[0] if answers else ""
 
 
@@ -69,7 +69,7 @@ class AnthropicProvider(LLMProvider):
 
 
 class OllamaProvider(LLMProvider):
-    """Modelo rodando localmente (ex.: llama3.2), sem custo por mensagem."""
+    """Model running locally (e.g. llama3.2), no cost per message."""
     name = "ollama"
 
     def __init__(self, base_url: str = "http://localhost:11434", model: str = "llama3.2", client: httpx.Client | None = None):

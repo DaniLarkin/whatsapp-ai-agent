@@ -1,7 +1,7 @@
-"""Canal de mensagens: WhatsApp Cloud API (real) ou simulador (demo, sem conectar em nada).
+"""Messaging channel: WhatsApp Cloud API (real) or simulator (demo, connects to nothing).
 
-Para usar outro provedor (Z-API, Twilio, Evolution API...), crie uma classe com
-`send_text(to, text)` e uma função que leia o webhook dele. O agente não muda.
+To use another provider (Z-API, Twilio, Evolution API...), create a class with
+`send_text(to, text)` and a function that reads that provider's webhook. The agent does not change.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class Messenger(Protocol):
 
 
 def parse_webhook(payload: dict) -> list[IncomingMessage]:
-    """Lê o formato de webhook da Meta. Extrai só mensagens de texto (ignora status, áudio etc.)."""
+    """Reads Meta's webhook format. Keeps text messages only (ignores statuses, audio, etc.)."""
     messages = []
     for entry in payload.get("entry", []):
         for change in entry.get("changes", []):
@@ -38,7 +38,7 @@ def parse_webhook(payload: dict) -> list[IncomingMessage]:
 
 
 class CloudApiWhatsApp:
-    """WhatsApp oficial da Meta. Precisa de WHATSAPP_TOKEN e WHATSAPP_PHONE_NUMBER_ID."""
+    """Official Meta WhatsApp. Requires WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID."""
 
     def __init__(self, token: str, phone_number_id: str, client: httpx.Client | None = None):
         self.token, self.phone_number_id = token, phone_number_id
@@ -55,14 +55,14 @@ class CloudApiWhatsApp:
 
 
 class MockWhatsApp:
-    """Simulador: guarda e mostra no log as mensagens que seriam enviadas. Nada sai da máquina."""
+    """Simulator: stores and logs the messages that would be sent. Nothing leaves the machine."""
 
     def __init__(self):
         self.outbox: list[tuple[str, str]] = []
 
     def send_text(self, to: str, text: str) -> dict:
         self.outbox.append((to, text))
-        log.info("[SIMULADO] mensagem para %s: %s", to, text)
+        log.info("[SIMULATED] message to %s: %s", to, text)
         return {"messages": [{"id": f"mock.{len(self.outbox)}"}]}
 
 
@@ -70,7 +70,3 @@ def make_messenger(settings) -> Messenger:
     if settings.whatsapp_mode == "cloud_api":
         return CloudApiWhatsApp(settings.whatsapp_token, settings.phone_number_id)
     return MockWhatsApp()
-
-
-# compatibilidade com o nome antigo
-WhatsAppClient = CloudApiWhatsApp

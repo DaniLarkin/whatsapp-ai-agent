@@ -1,21 +1,21 @@
-# 🤖 WhatsApp AI Agent: atendimento automático com IA
+# 🤖 WhatsApp AI Agent
 
-Agente de atendimento para WhatsApp que responde clientes com IA **usando somente a base de conhecimento do negócio**.
-Quando o cliente pede, ou quando a resposta não está na base, a conversa passa para um atendente humano.
+An AI customer-support agent for WhatsApp that answers customers **using only the business's own knowledge base**.
+When the customer asks for a person, or the answer isn't in the knowledge base, the chat is handed over to a human agent.
 
 ![CI](../../actions/workflows/ci.yml/badge.svg)
 
-## O que ele faz
+## Features
 
-- Recebe mensagens pela **WhatsApp Cloud API** (Meta) via webhook (FastAPI).
-- Busca a resposta numa **base de conhecimento em YAML**, fácil de editar sem programar.
-- Gera respostas humanizadas com **OpenAI, Claude (Anthropic) ou Ollama** (modelo local, sem custo por mensagem).
-- **Não inventa**: se a informação não está na base, encaminha para um humano.
-- **Passagem para humano** quando o cliente pede ("quero falar com um atendente"). O bot fica em silêncio até ser reativado.
-- **Memória por cliente**: cada conversa tem o seu próprio histórico.
-- **Robusto**: ignora eventos duplicados da Meta, áudios e confirmações de leitura. Se a IA cair, avisa o cliente e passa para um humano.
+- Receives messages from the **WhatsApp Cloud API** (Meta) through a webhook (FastAPI).
+- Looks up answers in a **YAML knowledge base** that anyone can edit without coding.
+- Writes natural replies with **OpenAI, Claude (Anthropic) or Ollama** (a local model, no cost per message).
+- **Never makes things up**: if the information isn't in the knowledge base, a human takes over.
+- **Human handoff** when the customer asks ("I want to talk to an agent"). The bot stays silent until it is reactivated.
+- **Per-customer memory**: each conversation keeps its own history.
+- **Robust**: ignores duplicate Meta events, audio and read receipts. If the AI fails, it tells the customer and hands off.
 
-## Arquitetura
+## Architecture
 
 ```
 WhatsApp ──► Meta Cloud API ──► POST /webhook (FastAPI)
@@ -24,78 +24,77 @@ WhatsApp ──► Meta Cloud API ──► POST /webhook (FastAPI)
                               SupportAgent
                      ┌───────────┼──────────────┐
                      ▼           ▼              ▼
-            pediu humano?   base YAML    IA (OpenAI / Claude / Ollama)
-                     │           │              │
-                     └───────────┴──── resposta ┴──► WhatsApp
+            asked for a     YAML knowledge   AI (OpenAI / Claude / Ollama)
+              human?            base            │
+                     └───────────┴──── reply ───┴──► WhatsApp
 ```
 
-## Rodando em 1 minuto (sem chave de API)
+## Run it in 1 minute (no API keys)
 
 ```bash
 pip install -r requirements.txt
-python cli.py          # conversa no terminal, modo offline
+python cli.py                              # chat in the terminal, offline mode
+python examples/simulate_conversation.py   # full webhook → agent → reply demo
 ```
 
 ```
-Você: quanto custa a limpeza de pele?
-Bot: A limpeza de pele custa R$ 150 e dura cerca de 1h10.
-Você: quero falar com um atendente
-Bot: Claro! Vou te passar para um atendente humano agora...
+👤 2222: Hi! Are you open on Saturday?
+🤖 We are open Monday to Friday from 9am to 7pm, and on Saturdays from 9am to 1pm.
+
+👤 4444: Do you do tattoos?
+🤖 I couldn't find that information here. I'll forward your question to a human agent, who will reply shortly.
+
+👤 6666: I'd like to talk to an agent, please
+🤖 Sure! I'm passing you to a human agent now. Someone will continue here in a moment. 🙂
 ```
 
-### Demonstração completa (webhook → agente → resposta)
+The demo posts messages to the API **in the exact format of Meta's webhook**. It is the same path a real message
+takes; only the final send is simulated (`MockWhatsApp`).
 
-```bash
-python examples/simular_conversa.py
-```
+## Demo mode vs. real APIs
 
-Esse script envia para a API mensagens **no mesmo formato do webhook da Meta** e mostra as respostas.
-É o mesmo caminho de uma mensagem real; só o envio final é simulado (`MockWhatsApp`).
+By default everything runs **100% simulated**: no account, key or internet needed. To use the real platforms,
+change a few variables in `.env`. The agent code stays the same.
 
-## Modo demonstração x APIs reais
-
-Por padrão o projeto roda **100% simulado**: não precisa de conta, chave ou internet. Para usar as plataformas
-reais, basta mudar variáveis no `.env`. O código do agente continua o mesmo.
-
-| Peça | Demonstração (padrão) | Real | Onde fica |
+| Part | Demo (default) | Real | Where |
 |---|---|---|---|
 | WhatsApp | `WHATSAPP_MODE=mock` | `WHATSAPP_MODE=cloud_api` + `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` | `app/whatsapp.py` |
-| IA | `LLM_PROVIDER=offline` | `openai`, `anthropic` ou `ollama` + chave | `app/llm.py` |
-| Conteúdo | `knowledge_base.yaml` de exemplo | o mesmo arquivo, com os dados do cliente | `knowledge_base.yaml` |
+| AI | `LLM_PROVIDER=offline` | `openai`, `anthropic` or `ollama` + key | `app/llm.py` |
+| Content | sample `knowledge_base.yaml` | the same file, with the client's data | `knowledge_base.yaml` |
 
-### Passo a passo para o WhatsApp real
+### Going live with WhatsApp
 
 ```bash
-cp .env.example .env          # preencha os tokens e mude WHATSAPP_MODE=cloud_api
+cp .env.example .env          # fill in the tokens and set WHATSAPP_MODE=cloud_api
 export $(cat .env | xargs)
 uvicorn app.main:app --port 8000
 ```
 
-1. No [Meta for Developers](https://developers.facebook.com/), crie um app com o produto **WhatsApp**.
-2. Configure o webhook para `https://SEU-DOMINIO/webhook` com o mesmo `WHATSAPP_VERIFY_TOKEN`.
-3. Escolha a IA em `LLM_PROVIDER`.
-4. Edite o `knowledge_base.yaml` com as informações do negócio.
+1. In [Meta for Developers](https://developers.facebook.com/), create an app with the **WhatsApp** product.
+2. Point the webhook to `https://YOUR-DOMAIN/webhook` using the same `WHATSAPP_VERIFY_TOKEN`.
+3. Pick the AI in `LLM_PROVIDER`.
+4. Edit `knowledge_base.yaml` with the business information.
 
-### Outro provedor de WhatsApp (Z-API, Twilio, Evolution API...)
+To hand a conversation back to the bot after a human finishes: `POST /handoff/{phone}/release`.
 
-Crie em `app/whatsapp.py` uma classe com o método `send_text(to, text)` e uma função que leia o webhook desse
-provedor. Depois registre a classe em `make_messenger()`. O agente, a base e os testes não mudam.
+### Another WhatsApp provider (Z-API, Twilio, Evolution API...)
 
-Para devolver a conversa ao bot depois do atendimento humano: `POST /handoff/{numero}/release`.
+Add a class with a `send_text(to, text)` method to `app/whatsapp.py`, plus a function that reads that provider's
+webhook, and register it in `make_messenger()`. The agent, knowledge base and tests don't change.
 
-## Testes
+## Tests
 
 ```bash
 pytest -q
 ```
 
-22 testes automatizados cobrem **a qualidade das respostas** (preço certo para cada serviço, sem misturar
-informações), a passagem para humano, a falha da IA, o histórico por cliente, a verificação da Meta,
-os eventos duplicados e as mensagens que não são texto. Eles rodam no GitHub Actions a cada push.
+22 automated tests cover **answer quality** (the right price for each service, no mixed-up information),
+human handoff, AI failures, per-customer history, Meta verification, duplicate events and non-text messages.
+They run on GitHub Actions on every push.
 
 ## Stack
 
 Python 3.11+ · FastAPI · httpx · PyYAML · pytest · GitHub Actions
 
 ---
-Feito por **Danielli Larkin**: QA & AI Engineer com 10 anos de experiência em qualidade de software e agentes de IA.
+Built by **Danielli Larkin**: QA & AI Engineer with 10 years of experience in software quality and AI agents.

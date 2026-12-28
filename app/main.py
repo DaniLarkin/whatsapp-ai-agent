@@ -1,4 +1,4 @@
-"""API (FastAPI) que recebe o webhook do WhatsApp e responde com o agente."""
+"""FastAPI app that receives the WhatsApp webhook and replies through the agent."""
 from __future__ import annotations
 
 import logging
@@ -21,7 +21,7 @@ def create_app(settings: Settings | None = None, agent: SupportAgent | None = No
     settings = settings or Settings()
     agent = agent or SupportAgent(KnowledgeBase.load(settings.knowledge_base), make_provider(settings))
     whatsapp = whatsapp or make_messenger(settings)
-    seen_ids: set[str] = set()  # a Meta pode reenviar o mesmo evento; evitamos responder duas vezes
+    seen_ids: set[str] = set()  # Meta may resend the same event; avoid replying twice
 
     app = FastAPI(title="WhatsApp AI Agent")
     app.state.agent = agent
@@ -53,7 +53,7 @@ def create_app(settings: Settings | None = None, agent: SupportAgent | None = No
                 continue
             seen_ids.add(msg.message_id)
             background.add_task(process, msg.sender, msg.text)
-        return {"status": "received"}  # responde rápido; a Meta exige 200 em poucos segundos
+        return {"status": "received"}  # reply fast: Meta expects a 200 within a few seconds
 
     @app.post("/handoff/{user_id}/release")
     def release(user_id: str):

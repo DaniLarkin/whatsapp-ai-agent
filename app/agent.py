@@ -1,4 +1,4 @@
-"""Regras do atendimento: encaminhamento humano, busca na base, IA e memória da conversa."""
+"""Support rules: human handoff, knowledge-base search, AI reply and per-customer memory."""
 from __future__ import annotations
 
 import logging
@@ -10,12 +10,12 @@ from .llm import LLMProvider
 
 log = logging.getLogger(__name__)
 
-HANDOFF_REPLY = "Claro! Vou te passar para um atendente humano agora. Em instantes alguém continua por aqui. 🙂"
+HANDOFF_REPLY = "Sure! I'm passing you to a human agent now. Someone will continue here in a moment. 🙂"
 FALLBACK_REPLY = (
-    "Não encontrei essa informação aqui. Vou encaminhar sua pergunta para um atendente humano, "
-    "que te responde em breve."
+    "I couldn't find that information here. I'll forward your question to a human agent, "
+    "who will reply shortly."
 )
-ERROR_REPLY = "Tive um probleminha técnico agora. Já avisei a equipe e um atendente vai te responder em breve."
+ERROR_REPLY = "I had a small technical problem. The team has been notified and an agent will reply soon."
 
 
 @dataclass
@@ -36,7 +36,7 @@ class SupportAgent:
         if not message:
             return None
         if user_id in self.human_mode:
-            return None  # um humano assumiu a conversa: o bot fica em silêncio
+            return None  # a human took over the conversation: the bot stays silent
 
         if self.kb.wants_human(message):
             self.human_mode.add(user_id)
@@ -50,7 +50,7 @@ class SupportAgent:
         history = list(self.history[user_id])
         try:
             text = self.llm.generate(self.kb.as_context(faqs), history, message) or FALLBACK_REPLY
-        except Exception:  # noqa: BLE001 - qualquer falha da IA não pode derrubar o atendimento
+        except Exception:  # noqa: BLE001 - an AI failure must never take the support channel down
             log.exception("LLM failure for %s", user_id)
             self.human_mode.add(user_id)
             return Reply(ERROR_REPLY, handoff=True, source="error")
@@ -60,5 +60,5 @@ class SupportAgent:
         return Reply(text)
 
     def release(self, user_id: str) -> None:
-        """Atendente humano devolve a conversa para o bot."""
+        """A human agent hands the conversation back to the bot."""
         self.human_mode.discard(user_id)

@@ -1,45 +1,46 @@
-# Exemplo: clínica de estética fictícia. Troque pelo conteúdo do seu negócio.
+# Example: a fictional beauty & wellness clinic. Replace it with your business content.
+# The agent answers in any language the customer writes in when a real LLM is configured.
 business:
-  name: Clínica Bem Estar
-  description: Clínica de estética e massoterapia em São Paulo, atendimento com hora marcada.
+  name: Wellness Clinic
+  description: Skin care and massage clinic in São Paulo, by appointment only.
 
 handoff_keywords:
-  - atendente
-  - humano
-  - pessoa de verdade
-  - falar com alguem
-  - reclamacao
-  - cancelar meu
+  - agent
+  - human
+  - real person
+  - talk to someone
+  - complaint
+  - speak to a person
 
 faqs:
-  - question: Qual o horário de funcionamento?
-    answer: Atendemos de segunda a sexta, das 9h às 19h, e aos sábados das 9h às 13h.
-    keywords: [horario, funcionamento, abre, fecha, sabado, domingo, aberto]
+  - question: What are your opening hours?
+    answer: We are open Monday to Friday from 9am to 7pm, and on Saturdays from 9am to 1pm.
+    keywords: [hours, open, opening, close, closing, saturday, sunday, weekend]
 
-  - question: Onde fica a clínica?
-    answer: Ficamos na Rua das Flores, 123, Vila Mariana, São Paulo, a 5 minutos do metrô Ana Rosa.
-    keywords: [endereco, localizacao, onde, fica, metro, chegar]
+  - question: Where is the clinic located?
+    answer: We are at 123 Flores Street, Vila Mariana, São Paulo, a 5-minute walk from Ana Rosa subway station.
+    keywords: [address, location, where, located, subway, directions, find]
 
-  - question: Como faço para agendar?
-    answer: Você pode agendar por aqui mesmo! Me diga o serviço, o dia e o horário que prefere, e uma atendente confirma em seguida.
-    keywords: [agendar, agendamento, marcar, consulta, reservar, nova sessao]
+  - question: How do I book an appointment?
+    answer: You can book right here! Tell me the service, day and time you prefer, and our team will confirm shortly.
+    keywords: [book, booking, appointment, schedule, reserve, new]
 
-  - question: Quais serviços vocês oferecem?
-    answer: Oferecemos limpeza de pele, massagem relaxante, drenagem linfática e design de sobrancelhas.
-    keywords: [servicos, tratamentos, massagem, limpeza, pele, drenagem, sobrancelha, fazem]
+  - question: Which services do you offer?
+    answer: We offer facial cleansing, relaxing massage, lymphatic drainage and eyebrow design.
+    keywords: [services, treatments, offer, massage, facial, drainage, eyebrow]
 
-  - question: Quanto custa a limpeza de pele?
-    answer: A limpeza de pele custa R$ 150 e dura cerca de 1h10.
-    keywords: [preco, valor, quanto, custa, limpeza, pele]
+  - question: How much is the facial cleansing?
+    answer: The facial cleansing costs R$ 150 and takes about 1h10.
+    keywords: [price, cost, much, facial, cleansing]
 
-  - question: Quanto custa a massagem?
-    answer: A massagem relaxante de 50 minutos custa R$ 130.
-    keywords: [preco, valor, quanto, custa, massagem, relaxante]
+  - question: How much is the massage?
+    answer: The 50-minute relaxing massage costs R$ 130.
+    keywords: [price, cost, much, massage, relaxing]
 
-  - question: Quais formas de pagamento vocês aceitam?
-    answer: Aceitamos Pix, cartão de débito e crédito (em até 3x sem juros) e dinheiro.
-    keywords: [pagamento, pix, cartao, credito, debito, parcelar, parcela, dinheiro]
+  - question: Which payment methods do you accept?
+    answer: We accept Pix, debit and credit cards (up to 3 interest-free installments) and cash.
+    keywords: [payment, pay, pix, card, credit, debit, installments, cash]
 
-  - question: Posso remarcar ou cancelar?
-    answer: Pode sim, sem custo, com até 24 horas de antecedência. É só me avisar por aqui.
-    keywords: [remarcar, desmarcar, cancelar, mudar, trocar, antecedencia, sessao, minha]
+  - question: Can I reschedule or cancel?
+    answer: Yes, free of charge, up to 24 hours in advance. Just let me know here.
+    keywords: [reschedule, cancel, change, move, notice]

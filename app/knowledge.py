@@ -1,4 +1,4 @@
-"""Base de conhecimento simples em YAML, com busca por similaridade de palavras."""
+"""Simple YAML knowledge base with word-overlap search."""
 from __future__ import annotations
 
 import re
@@ -9,10 +9,9 @@ from pathlib import Path
 import yaml
 
 STOPWORDS = {
-    "a", "o", "as", "os", "de", "da", "do", "das", "dos", "e", "em", "no", "na",
-    "um", "uma", "para", "pra", "por", "com", "que", "qual", "quais", "voces",
-    "vcs", "eu", "me", "meu", "minha", "se", "tem", "ter", "é", "e", "ou", "oi",
-    "ola", "bom", "boa", "dia", "tarde", "noite", "como", "posso", "gostaria",
+    "a", "an", "the", "of", "to", "in", "on", "at", "for", "and", "or", "is", "are",
+    "do", "does", "you", "your", "i", "me", "my", "we", "can", "could", "would", "what",
+    "which", "how", "hi", "hello", "hey", "please", "it", "be", "there", "any", "with",
 }
 
 
@@ -38,7 +37,7 @@ class FAQ:
             return 0.0
         target = tokens(self.question) | tokens(" ".join(self.keywords))
         overlap = msg & target
-        # prefix match helps with plurals and verb forms ("horarios" ~ "horario")
+        # prefix match helps with plurals and verb forms ("hours" ~ "hour", "booking" ~ "book")
         fuzzy = {m for m in msg - overlap for t in target if len(m) > 3 and (m.startswith(t[:4]) or t.startswith(m[:4]))}
         return (len(overlap) + 0.5 * len(fuzzy)) / len(msg)
 
@@ -64,6 +63,6 @@ class KnowledgeBase:
         return any(k in msg for k in self.handoff_keywords)
 
     def as_context(self, faqs: list[FAQ]) -> str:
-        lines = [f"Empresa: {self.business['name']}", f"Sobre: {self.business['description']}"]
-        lines += [f"P: {f.question}\nR: {f.answer}" for f in faqs]
+        lines = [f"Business: {self.business['name']}", f"About: {self.business['description']}"]
+        lines += [f"Q: {f.question}\nA: {f.answer}" for f in faqs]
         return "\n".join(lines)

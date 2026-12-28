@@ -1,9 +1,9 @@
-"""Demonstração completa sem conectar em nada.
+"""Full end-to-end demo that connects to nothing.
 
-Envia para a API mensagens no MESMO formato que a Meta envia (webhook) e mostra as respostas.
-É exatamente o caminho que uma mensagem real faz; só o envio final é simulado.
+Posts messages to the API in the SAME format Meta's webhook uses and prints the replies.
+It is exactly the path a real message takes; only the final send is simulated.
 
-Uso:  python examples/simular_conversa.py
+Usage:  python examples/simulate_conversation.py
 """
 import logging
 import sys
@@ -17,13 +17,13 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 
-CONVERSA = [
-    ("5511911112222", "Oi! Vocês abrem no sábado?"),
-    ("5511911112222", "e quanto custa a limpeza de pele?"),
-    ("5511911112222", "aceitam pix?"),
-    ("5511933334444", "Vocês fazem tatuagem?"),
-    ("5511955556666", "quero falar com um atendente, por favor"),
-    ("5511955556666", "alô?"),
+CONVERSATION = [
+    ("5511911112222", "Hi! Are you open on Saturday?"),
+    ("5511911112222", "and how much is the facial cleansing?"),
+    ("5511911112222", "do you accept pix?"),
+    ("5511933334444", "Do you do tattoos?"),
+    ("5511955556666", "I'd like to talk to an agent, please"),
+    ("5511955556666", "hello?"),
 ]
 
 
@@ -37,12 +37,12 @@ def webhook(sender: str, text: str, n: int) -> dict:
 def main():
     app = create_app(Settings())
     client, outbox = TestClient(app), app.state.whatsapp.outbox
-    print(f"IA: {app.state.agent.llm.name} | WhatsApp: {type(app.state.whatsapp).__name__}\n")
-    for n, (sender, text) in enumerate(CONVERSA):
+    print(f"AI: {app.state.agent.llm.name} | WhatsApp: {type(app.state.whatsapp).__name__}\n")
+    for n, (sender, text) in enumerate(CONVERSATION):
         before = len(outbox)
         client.post("/webhook", json=webhook(sender, text, n))
         print(f"👤 {sender[-4:]}: {text}")
-        print(f"🤖 {outbox[-1][1]}\n" if len(outbox) > before else "🤖 (em silêncio: atendente humano assumiu)\n")
+        print(f"🤖 {outbox[-1][1]}\n" if len(outbox) > before else "🤖 (silent: a human agent took over)\n")
 
 
 if __name__ == "__main__":
