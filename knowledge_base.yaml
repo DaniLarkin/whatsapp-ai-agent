@@ -1,0 +1,45 @@
+# Exemplo: clínica de estética fictícia. Troque pelo conteúdo do seu negócio.
+business:
+  name: Clínica Bem Estar
+  description: Clínica de estética e massoterapia em São Paulo, atendimento com hora marcada.
+
+handoff_keywords:
+  - atendente
+  - humano
+  - pessoa de verdade
+  - falar com alguem
+  - reclamacao
+  - cancelar meu
+
+faqs:
+  - question: Qual o horário de funcionamento?
+    answer: Atendemos de segunda a sexta, das 9h às 19h, e aos sábados das 9h às 13h.
+    keywords: [horario, funcionamento, abre, fecha, sabado, domingo, aberto]
+
+  - question: Onde fica a clínica?
+    answer: Ficamos na Rua das Flores, 123, Vila Mariana, São Paulo, a 5 minutos do metrô Ana Rosa.
+    keywords: [endereco, localizacao, onde, fica, metro, chegar]
+
+  - question: Como faço para agendar?
+    answer: Você pode agendar por aqui mesmo! Me diga o serviço, o dia e o horário que prefere, e uma atendente confirma em seguida.
+    keywords: [agendar, agendamento, marcar, consulta, reservar, nova sessao]
+
+  - question: Quais serviços vocês oferecem?
+    answer: Oferecemos limpeza de pele, massagem relaxante, drenagem linfática e design de sobrancelhas.
+    keywords: [servicos, tratamentos, massagem, limpeza, pele, drenagem, sobrancelha, fazem]
+
+  - question: Quanto custa a limpeza de pele?
+    answer: A limpeza de pele custa R$ 150 e dura cerca de 1h10.
+    keywords: [preco, valor, quanto, custa, limpeza, pele]
+
+  - question: Quanto custa a massagem?
+    answer: A massagem relaxante de 50 minutos custa R$ 130.
+    keywords: [preco, valor, quanto, custa, massagem, relaxante]
+
+  - question: Quais formas de pagamento vocês aceitam?
+    answer: Aceitamos Pix, cartão de débito e crédito (em até 3x sem juros) e dinheiro.
+    keywords: [pagamento, pix, cartao, credito, debito, parcelar, parcela, dinheiro]
+
+  - question: Posso remarcar ou cancelar?
+    answer: Pode sim, sem custo, com até 24 horas de antecedência. É só me avisar por aqui.
+    keywords: [remarcar, desmarcar, cancelar, mudar, trocar, antecedencia, sessao, minha]
